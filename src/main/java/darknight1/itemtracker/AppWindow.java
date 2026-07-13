@@ -60,82 +60,66 @@ public class AppWindow extends JFrame{
         window.setJMenuBar(menuBar);
     }
     
-    private void CreateNewIconSetPopup(){
+    private void CreateNewIconSetPopup(){              
         createNewLayout.addActionListener(new ActionListener() {
-            public void actionPerformed(ActionEvent action){        
+            public void actionPerformed(ActionEvent action){   
+                int[] dialogWindowSize = {200, 200};           
+                var dialogWindow = CreateNewDialogWindow(true, dialogWindowSize, window, "Create New Icon Grid");
                 
-                var dialogWindow = new JDialog();
-                
-                dialogWindow.setAlwaysOnTop(true);
-
-                dialogWindow.setSize(200, 200);
-
-                dialogWindow.setVisible(true);
-
-                dialogWindow.setLocationRelativeTo(window);
-
-                dialogWindow.setTitle("New Layout Size");
-        
-                var textField1 = new JTextField(3);
-                
-                var textField2 = new JTextField(3);
-                
-                textField1.setSize(30, 20);
-                
-                textField2.setSize(30, 20);
-                
-                textField1.setLocation((dialogWindow.getWidth()/2), 25);
-                
-                textField2.setLocation((dialogWindow.getWidth()/2), 75);
-                
-                textField1.setVisible(true);
-                
-                textField2.setVisible(true);
-                
+                int[] textFieldSize = {30, 20};
+                int[] textFieldPos1 = {(dialogWindow.getWidth()/2), 20};
+                var textField1 = CreateNewTextField(3, textFieldSize, textFieldPos1);
                 dialogWindow.add(textField1);
                 
+                int[] textFieldPos2 = {(dialogWindow.getWidth()/2), 75};
+                var textField2 = CreateNewTextField(3, textFieldSize, textFieldPos2);
                 dialogWindow.add(textField2);
                 
-                var label1 = new JLabel();
-                
-                var label2 = new JLabel();
-                
-                label1.setSize(70, 20);
-                
-                label2.setSize(70, 20);
-                
-                label1.setLocation(textField1.getLocation().x - 40, textField1.getLocation().y);
-                
-                label2.setLocation(textField2.getLocation().x - 60, textField2.getLocation().y);
-                
-                label1.setText("Lines: ");
-                
-                label2.setText("Columns: ");
-                
+                int[] labelPos1 = {textField1.getLocation().x - 40, textField1.getLocation().y};
+                int[] labelSize = {70, 20};
+                var label1 = CreateNewLabel(labelSize, labelPos1, "Lines: ");
                 dialogWindow.add(label1);
                 
+                int[] labelPos2 = {textField2.getLocation().x - 60, textField2.getLocation().y};
+                var label2 = CreateNewLabel(labelSize, labelPos2, "Columns: ");
                 dialogWindow.add(label2);
                 
-                var newJButton = new JButton();
-                
-                newJButton.setSize(100, 25);
-
-                newJButton.setText("Create");
-
-                newJButton.setLocation(dialogWindow.getWidth()/2 - 55, dialogWindow.getHeight() - 75);
-
-                newJButton.setVisible(true);
-
+                int[] buttonSize = {100, 25};
+                int[] buttonPos = {dialogWindow.getWidth()/2 - 55, dialogWindow.getHeight() - 75};
+                var newJButton = CreateNewButton(buttonSize, "Create", buttonPos);
                 dialogWindow.add(newJButton);
 
                 newJButton.addActionListener(new ActionListener() {
                     public void actionPerformed(ActionEvent action){
+                        DeleteCurrentLayout();
                         dialogWindow.dispose();
                         CreateNewGridLayout(Integer.parseInt(textField1.getText()), Integer.parseInt(textField2.getText()));
                     }
                 });
             }
         });
+    }
+    
+    private void DeleteCurrentLayout(){
+        System.out.println("Button is being fucking clicked!");
+        
+        var componentsList = window.getContentPane().getComponents();
+        
+        System.out.println("Components List Size: " + componentsList.length);
+        
+        for(Component C : componentsList){
+            
+            System.out.println("Components name: " + C.getName());
+            
+            if(C instanceof JButton){
+                window.remove(C);
+                System.out.println("Tryint to remove this fucking button!");
+            }
+        }
+        
+        window.revalidate();
+        
+        window.repaint();
     }
     
     private void CreateNewGridLayout(int Lines, int Columns){
@@ -151,5 +135,59 @@ public class AppWindow extends JFrame{
         window.revalidate();
         
         window.repaint();
+    }
+    
+    private JDialog CreateNewDialogWindow(boolean alwaysOnTop, int[] size, JFrame objectOfLocationRelativeTo, String dialogName){
+        var dialogWindow = new JDialog();
+                
+        dialogWindow.setAlwaysOnTop(alwaysOnTop);
+
+        dialogWindow.setSize(size[0], size[1]);
+
+        dialogWindow.setVisible(true);
+
+        dialogWindow.setLocationRelativeTo(objectOfLocationRelativeTo);
+
+        dialogWindow.setTitle(dialogName);
+        
+        return dialogWindow;
+    }
+    
+    private JTextField CreateNewTextField(int maximumChars, int[] size, int[] pos){
+        var textField = new JTextField(maximumChars);
+        
+        textField.setSize(size[0], size[1]);
+        
+        textField.setLocation(pos[0], pos[1]);
+        
+        textField.setVisible(true);
+        
+        return textField;
+    } 
+    
+    private JLabel CreateNewLabel(int[] size, int[] pos, String labelText){
+        var label = new JLabel();
+        
+        label.setSize(size[0], size[1]);
+        
+        label.setLocation(pos[0], pos[1]);
+        
+        label.setText(labelText);
+        
+        return label;
+    }
+    
+    private JButton CreateNewButton(int[] size, String buttonText, int pos[]){
+        var newJButton = new JButton();
+ 
+        newJButton.setSize(100, 25);
+        
+        newJButton.setText(buttonText);
+        
+        newJButton.setLocation(pos[0], pos[1]);
+        
+        newJButton.setVisible(true);
+        
+        return newJButton;
     }
 }
