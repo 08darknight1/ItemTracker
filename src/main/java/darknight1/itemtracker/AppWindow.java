@@ -6,65 +6,174 @@ import javax.swing.*;
 
 public class AppWindow extends JFrame{
     
-    private JFrame window;
+    private JFrame _jFrameWindow;
     
-    private JMenuBar menuBar;
+    private boolean _aboutOpened;
     
-    private JMenu menu1, menu2, menu3;
+    private float _currentVersion = 0.3f; 
     
-    private JMenuItem createNewLayout, loadLayout, saveLayout;
+    private String _aboutText = "<html><body><div style='text-align: center;'>"
+                              + "Item Tracker - Version (" + Float.toString(_currentVersion) + ") <br><br>"
+                              + "Program made so you can keep track of items in speedruns, challenge runs and etc! <br><br>"
+                              + "Created by 08darknight1"
+                              + "</div></body></html>";
+    
+    
+    /*private String _aboutText = "Item Tracker - Version (" + Float.toString(_currentVersion) + ")"
+                              + "\n\nProgram made so you can keep track of items in speedruns, challenge runs and etc! \n\n"
+                              + "\n\nCreated by 08darknight1";*/
         
-    public AppWindow(){
-        window = new JFrame();
+    public AppWindow(int SizeX, int SizeY){
+        _jFrameWindow = new JFrame();
         
-        window.setDefaultCloseOperation(WindowConstants.EXIT_ON_CLOSE);
+        _jFrameWindow.setDefaultCloseOperation(WindowConstants.EXIT_ON_CLOSE);
         
-        window.setAlwaysOnTop(true);  
+        _jFrameWindow.setAlwaysOnTop(true);  
         
-        window.setSize(400,300);
+        _jFrameWindow.setSize(SizeX,SizeY);
         
-        window.setTitle("Item Tracker");
-                
-        SetMenus();
-                
-        window.setVisible(true);
+        _jFrameWindow.setTitle("Item Tracker");
+        
+        _jFrameWindow.setJMenuBar(new JMenuBar());
     }
     
-    private void SetMenus(){
-        menuBar = new JMenuBar();
+    public void StartWindow(){
+        _jFrameWindow.revalidate();
+        _jFrameWindow.repaint();
+        _jFrameWindow.setVisible(true);
         
-        menu1 = new JMenu("Layout");
-        
-        menu2 = new JMenu("Edit");
-        
-        menu3 = new JMenu("About");
-        
-        createNewLayout = new JMenuItem("New");
-        
-        CreateNewIconSetPopup();
-        
-        loadLayout = new JMenuItem("Load");
-        
-        saveLayout = new JMenuItem("Save"); 
-        
-        saveLayout.setEnabled(false);
-        
-        menu1.add(createNewLayout);
-        menu1.add(loadLayout);
-        menu1.add(saveLayout);
-        
-        menuBar.add(menu1);
-        menuBar.add(menu2);
-        menuBar.add(menu3);
-        
-        window.setJMenuBar(menuBar);
+        System.out.println("Menu Count" + _jFrameWindow.getJMenuBar().getMenuCount());
     }
     
-    private void CreateNewIconSetPopup(){              
-        createNewLayout.addActionListener(new ActionListener() {
-            public void actionPerformed(ActionEvent action){   
+    public void CreateNewJMenu(String JMenuName, boolean enabledAtCreation){
+        var newJMenu = new JMenu(JMenuName);
+        
+        newJMenu.setEnabled(enabledAtCreation);
+        
+        if(JMenuName == "About")
+        {
+            int[] buttonSize = {10, 10};
+            int[] buttonPos = {0, 0};
+            var newJButton = CreateNewButton(buttonSize, JMenuName, buttonPos);
+            CreateAboutPopup(newJButton);
+
+            newJButton.setOpaque(false);
+            newJButton.setContentAreaFilled(false);
+            newJButton.setBorderPainted(false);
+            newJButton.setFocusPainted(false);
+
+            _jFrameWindow.getJMenuBar().add(newJButton);
+        }
+        else
+        {
+            _jFrameWindow.getJMenuBar().add(newJMenu);
+        }
+    }
+    
+    public void ChangeJMenuEnabled(int index, boolean newValue)
+    {
+        _jFrameWindow.getJMenuBar().getMenu(index).setEnabled(newValue);
+    }
+    
+    public void ChangeJMenuItemEnabled(int menuIndex, int itemIndex, boolean newValue)
+    {
+        _jFrameWindow.getJMenuBar().getMenu(menuIndex).getItem(itemIndex).setEnabled(newValue);
+    }
+    
+    public void CreateNewJMenuItem(String JMenuItemName, boolean enabledAtCreation, int menuIndex, int function){
+        var newJMenuItem = new JMenuItem(JMenuItemName);
+        
+        newJMenuItem.setEnabled(enabledAtCreation);
+
+        var menuForItem = _jFrameWindow.getJMenuBar().getMenu(menuIndex);
+        
+        switch(function)
+        {
+            case 0:
+                CreateNewIconSetPopup(newJMenuItem);
+            break;
+            default:
+                System.out.println("No function to add!");
+            break;
+        }
+        
+        menuForItem.add(newJMenuItem);
+    }
+    
+    private void DeleteCurrentLayout()
+    {
+        var componentsList = _jFrameWindow.getContentPane().getComponents();
+        
+        for(Component C : componentsList)
+        {  
+            if(C instanceof JButton)
+            {
+                _jFrameWindow.remove(C);
+            }
+        }
+        
+        _jFrameWindow.revalidate();
+        
+        _jFrameWindow.repaint();
+    }
+    
+    private void CreateNewGridLayout(int Lines, int Columns)
+    {
+        JButton[] totalButtons = new JButton[Lines*Columns];
+        
+        for(int x = 0; x < totalButtons.length; x++){
+            totalButtons[x] = new JButton();
+            _jFrameWindow.add(totalButtons[x]);
+        }
+        
+        _jFrameWindow.setLayout(new GridLayout(Lines, Columns));
+        
+        _jFrameWindow.revalidate();
+        
+        _jFrameWindow.repaint();
+    }
+    
+    private void CreateAboutPopup(JButton buttonToAddAction)
+    {
+        buttonToAddAction.addActionListener(new ActionListener()
+        {
+            public void actionPerformed(ActionEvent action)
+            { 
+                if(!_aboutOpened)
+                {
+                    int[] dialogWindowSize = {300, 150};           
+                    var dialogWindow = CreateNewDialogWindow(true, dialogWindowSize, _jFrameWindow, "About");
+                    _aboutOpened = true;
+                    
+                    int[] labelPos = {(dialogWindow.getWidth()/2 - 70), 0};
+                    int[] labelSize = {200, 200};
+                    var newLabel = CreateNewLabel(labelSize, labelPos, "");
+                    newLabel.setText(_aboutText);
+                    
+                    dialogWindow.add(newLabel);
+                    
+                    dialogWindow.addWindowListener(new WindowAdapter()
+                    {
+                        @Override
+                        public void windowClosing(WindowEvent e)
+                        {
+                            _aboutOpened = false;
+                            e.getWindow().dispose();
+                        }      
+                    });
+                }
+            }
+        });
+    }
+    
+    private void CreateNewIconSetPopup(JMenuItem ItemToAddAction)
+    {              
+        ItemToAddAction.addActionListener(new ActionListener()
+        {
+            public void actionPerformed(ActionEvent action)
+            {   
                 int[] dialogWindowSize = {200, 200};           
-                var dialogWindow = CreateNewDialogWindow(true, dialogWindowSize, window, "Create New Icon Grid");
+                var dialogWindow = CreateNewDialogWindow(true, dialogWindowSize, _jFrameWindow, "Create New Icon Grid");
                 
                 int[] textFieldSize = {30, 20};
                 int[] textFieldPos1 = {(dialogWindow.getWidth()/2), 20};
@@ -89,55 +198,23 @@ public class AppWindow extends JFrame{
                 var newJButton = CreateNewButton(buttonSize, "Create", buttonPos);
                 dialogWindow.add(newJButton);
 
-                newJButton.addActionListener(new ActionListener() {
-                    public void actionPerformed(ActionEvent action){
+                newJButton.addActionListener(new ActionListener()
+                {
+                    public void actionPerformed(ActionEvent action)
+                    {
                         DeleteCurrentLayout();
                         dialogWindow.dispose();
                         CreateNewGridLayout(Integer.parseInt(textField1.getText()), Integer.parseInt(textField2.getText()));
+                        ChangeJMenuEnabled(1, true);
+                        ChangeJMenuItemEnabled(0, 2, true);
                     }
                 });
             }
         });
     }
     
-    private void DeleteCurrentLayout(){
-        System.out.println("Button is being fucking clicked!");
-        
-        var componentsList = window.getContentPane().getComponents();
-        
-        System.out.println("Components List Size: " + componentsList.length);
-        
-        for(Component C : componentsList){
-            
-            System.out.println("Components name: " + C.getName());
-            
-            if(C instanceof JButton){
-                window.remove(C);
-                System.out.println("Tryint to remove this fucking button!");
-            }
-        }
-        
-        window.revalidate();
-        
-        window.repaint();
-    }
-    
-    private void CreateNewGridLayout(int Lines, int Columns){
-        JButton[] totalButtons = new JButton[Lines*Columns];
-        
-        for(int x = 0; x < totalButtons.length; x++){
-            totalButtons[x] = new JButton();
-            window.add(totalButtons[x]);
-        }
-        
-        window.setLayout(new GridLayout(Lines, Columns));
-        
-        window.revalidate();
-        
-        window.repaint();
-    }
-    
-    private JDialog CreateNewDialogWindow(boolean alwaysOnTop, int[] size, JFrame objectOfLocationRelativeTo, String dialogName){
+    private JDialog CreateNewDialogWindow(boolean alwaysOnTop, int[] size, JFrame objectOfLocationRelativeTo, String dialogName)
+    {
         var dialogWindow = new JDialog();
                 
         dialogWindow.setAlwaysOnTop(alwaysOnTop);
@@ -153,7 +230,8 @@ public class AppWindow extends JFrame{
         return dialogWindow;
     }
     
-    private JTextField CreateNewTextField(int maximumChars, int[] size, int[] pos){
+    private JTextField CreateNewTextField(int maximumChars, int[] size, int[] pos)
+    {
         var textField = new JTextField(maximumChars);
         
         textField.setSize(size[0], size[1]);
@@ -165,7 +243,8 @@ public class AppWindow extends JFrame{
         return textField;
     } 
     
-    private JLabel CreateNewLabel(int[] size, int[] pos, String labelText){
+    private JLabel CreateNewLabel(int[] size, int[] pos, String labelText)
+    {
         var label = new JLabel();
         
         label.setSize(size[0], size[1]);
@@ -177,7 +256,8 @@ public class AppWindow extends JFrame{
         return label;
     }
     
-    private JButton CreateNewButton(int[] size, String buttonText, int pos[]){
+    private JButton CreateNewButton(int[] size, String buttonText, int pos[])
+    {
         var newJButton = new JButton();
  
         newJButton.setSize(100, 25);

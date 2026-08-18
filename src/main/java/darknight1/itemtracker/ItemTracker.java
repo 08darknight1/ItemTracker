@@ -2,14 +2,20 @@ package darknight1.itemtracker;
 
 public class ItemTracker{
     
-    private AppWindow mainWindow;
+    private AppWindow appMain;
             
     public void main(String[] args) {
-        System.out.println("Starting Icon Program...");
+        appMain = new AppWindow(400, 300);
+
+        appMain.CreateNewJMenu("Layout", true);
+        appMain.CreateNewJMenuItem("New", true, 0, 0);
+        appMain.CreateNewJMenuItem("Load", true, 0, 1);
+        appMain.CreateNewJMenuItem("Save", false, 0, 1);
         
-        System.out.println("Trying to create demo IconSet...");
+        appMain.CreateNewJMenu("Edit", false);
+        appMain.CreateNewJMenu("About", true);
         
-        mainWindow = new AppWindow();
+        appMain.StartWindow();
     }
     
     private IconSet CreateNewIconSet(int Lines, int Columns){
