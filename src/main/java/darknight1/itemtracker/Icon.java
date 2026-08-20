@@ -1,24 +1,29 @@
 package darknight1.itemtracker;
 
-public class Icon {
+public class Icon{
     
-    private int ID;
+    private int _iD;
     
-    private String Name;
+    private String _name;
     
-    private boolean Status;
+    private boolean _status;
     
-    public Icon(int iconID, String iconName){
-        ID = iconID;
-        Name = iconName;
-        Status = false;
+    public Icon(int iconID, String iconName)
+    {     
+        _iD = iconID;
+        _name = iconName;
+        _status = false;
     }
     
     public void ChangeID(int newID){
-        ID = newID;
+        _iD = newID;
     }
     
     public void ChangeName(String newName){
-        Name = newName;
+        _name = newName;
+    }
+    
+    public void ChangeStatus(boolean newStatus){
+        _status = newStatus;
     }
 }
